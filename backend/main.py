@@ -44,9 +44,11 @@ def database_health_check():
 
         return {"status": "ok", "database": "connected"}
 
-    except Exception:
-        return JSONResponse(
-            status_code=503,
-            content={"status": "error", "message": "Database connection failed"},
-        )
+   except Exception:
+    logging.exception("Database connection failed")
+    return JSONResponse(
+        status_code=503,
+        content={"status": "error", "message": "Database connection failed"},
+    )
+        
 
