@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
+logger.info("Installed Psycopg version: %s", psycopg.__version__)
 app = FastAPI(
     title="Food Bus API",
     description="Backend API for the Food Bus customer, admin, and delivery apps.",
