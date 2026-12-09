@@ -78,7 +78,37 @@ def database_health_check():
             },
         )
 
-    
-        
 
+@app.get("/health/runtime")
+def runtime_health_check():
+    """Return safe runtime diagnostics without exposing database credentials."""
+    database_url = os.getenv("DATABASE_URL")
+    diagnostics = {
+        "service": "food-bus-api",
+        "psycopg_version": psycopg.__version__,
+        "libpq_version": psycopg.pq.version(),
+        "database_url_present": bool(database_url),
+        "database_url_has_outer_whitespace": (
+            bool(database_url) and database_url != database_url.strip()
+        ),
+        "database_url_has_quote_characters": (
+            bool(database_url) and ("'" in database_url or '"' in database_url)
+        ),
+    }
 
+    if database_url:
+        from urllib.parse import urlsplit
+        diagnostics["database_url_scheme"] = urlsplit(database_url.strip()).scheme
+
+        try:
+            from psycopg.conninfo import conninfo_to_dict
+
+            parsed = conninfo_to_dict(database_url.strip())
+            diagnostics["conninfo_parse_ok"] = True
+            diagnostics["sslmode"] = parsed.get("sslmode")
+            diagnostics["channel_binding"] = parsed.get("channel_binding")
+        except Exception:
+            # Deliberately avoid returning parser exception text: it may contain secrets.
+            diagnostics["conninfo_parse_ok"] = False
+
+    return diagnostics
