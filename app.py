@@ -824,7 +824,6 @@ elif page == "Food Menu":
                     st.markdown(f"<div class='food-title'>{item['name']}</div>", unsafe_allow_html=True)
                     st.caption(item["description"])
                     st.markdown(f"<div class='food-price'>₹{item['price']}</div>", unsafe_allow_html=True)
-                    st.markdown("<span class='food-availability'>● Local listing found • partner confirmation pending</span>", unsafe_allow_html=True)
                     if st.button("ADD", key="add_" + str(index) + "_" + item["name"]):
                         name = item["name"]
                         st.session_state.cart[name] = st.session_state.cart.get(name, 0) + 1
