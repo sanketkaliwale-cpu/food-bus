@@ -726,6 +726,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.sidebar.title("🚌 FOOD BUS")
+
+def navigate_to(target):
+    st.session_state.main_navigation = target
+
 page = st.radio(
     "Navigation",
     ["Home", "Food Menu", "My Cart", "Mess Membership", "My Orders"],
@@ -736,29 +740,42 @@ page = st.radio(
 # Navigation labels are plain text for a cleaner, professional look
 
 if page == "Home":
-    st.markdown("""
-    <div class="ad-strip"><span>🚌 FOOD BUS • Pocket-friendly fast food • Pizza, burgers, sandwiches, momos, Chinese favourites & more • Daily Thali ₹120 • Weekly Membership ₹500 • Monthly Membership ₹1800 • FOOD BUS — Good Food, Great Value! 🚌</span></div>
-    """, unsafe_allow_html=True)
     st.title("Welcome to FOOD BUS!")
-    st.subheader("Your Food, Your Choice.")
-    st.write("Explore popular fast food, local favourites, and affordable meal plans.")
-    c1, c2 = st.columns(2)
-    with c1:
-        st.info("FOOD ORDERING")
-        st.write("Pizza, burgers, sandwiches, momos, Indo-Chinese favourites, and quick meals.")
-        if st.button("Explore Food Menu", key="home_menu"):
-            st.session_state.category = "All"
-            st.rerun()
-    with c2:
-        st.info("MESS MEMBERSHIP")
-        st.write("Daily thali, weekly and monthly membership options.")
-    st.divider()
-    st.subheader("Popular Indian Food Regions")
-    region_cols = st.columns(4)
-    for col, label in zip(region_cols, ["Maharashtra", "Gujarati", "South Indian", "Street Food"]):
-        with col:
-            st.markdown(f"**{label}**")
-    st.caption("Affordable food options • Easy ordering • Flexible membership plans")
+    st.caption("Good Food. Great Value. Easy Ordering.")
+
+    # Reserved, intentionally blank advertisement slot.
+    # Future advertisements can be managed from a database-backed admin setting.
+    with st.container(border=True):
+        st.markdown(
+            '<div style="min-height:82px;display:flex;align-items:center;justify-content:center;color:#9a8668;font-size:13px;">Advertisement space</div>',
+            unsafe_allow_html=True,
+        )
+
+    menu_col, membership_col = st.columns(2, gap="small")
+    with menu_col:
+        with st.container(border=True):
+            st.markdown("**🍔 FOOD MENU**")
+            st.caption("Pizza • Burgers • Sandwiches • Momos • More")
+            st.button(
+                "Explore Menu",
+                key="home_menu",
+                use_container_width=True,
+                on_click=navigate_to,
+                args=("Food Menu",),
+            )
+    with membership_col:
+        with st.container(border=True):
+            st.markdown("**🍱 MESS MEMBERSHIP**")
+            st.caption("Daily ₹120 • Weekly ₹500 • Monthly ₹1,800")
+            st.button(
+                "View Plans",
+                key="home_membership",
+                use_container_width=True,
+                on_click=navigate_to,
+                args=("Mess Membership",),
+            )
+
+    st.caption("Choose a section above to get started.")
 
 elif page == "Food Menu":
     st.title("Explore Our Food Menu")
@@ -866,17 +883,35 @@ elif page == "My Cart":
             subtotal = item["price"] * quantity
             total += subtotal
             with st.container(border=True):
-                c1, c2, c3 = st.columns([3, 1, 1])
-                with c1:
+                details_col, quantity_col, remove_col = st.columns([3, 2, 1])
+                with details_col:
                     st.write("**" + name + "**")
-                    st.write("₹", item["price"], "each")
-                with c2:
-                    st.write("Quantity:", quantity)
-                with c3:
-                    if st.button("Remove", key="remove_" + name):
+                    st.caption(f"₹{item['price']} each")
+                    st.write(f"Subtotal: ₹{subtotal}")
+                with quantity_col:
+                    st.caption("QUANTITY")
+                    minus_col, count_col, plus_col = st.columns([1, 1, 1], gap="small")
+                    with minus_col:
+                        if st.button("−", key="minus_" + name, use_container_width=True):
+                            if quantity <= 1:
+                                del st.session_state.cart[name]
+                            else:
+                                st.session_state.cart[name] = quantity - 1
+                            st.rerun()
+                    with count_col:
+                        st.markdown(
+                            f"<div style='text-align:center;padding-top:7px;font-weight:800;'>{quantity}</div>",
+                            unsafe_allow_html=True,
+                        )
+                    with plus_col:
+                        if st.button("+", key="plus_" + name, use_container_width=True):
+                            st.session_state.cart[name] = quantity + 1
+                            st.rerun()
+                with remove_col:
+                    st.caption(" ")
+                    if st.button("Remove", key="remove_" + name, use_container_width=True):
                         del st.session_state.cart[name]
                         st.rerun()
-                st.write("Subtotal: ₹", subtotal)
         st.divider()
         st.subheader("Total Amount: ₹" + str(total))
         st.subheader("Delivery Details")
